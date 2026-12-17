@@ -1,0 +1,83 @@
+[server] ARM=opti DEVICE=6 DP=1 PORT=9098 SPEC_K=5
+[server] VLLM_MTP_FRSPEC_VOCAB_PATH=/home/s00910136/megaffn_opti/tp1_opti/pr1_frspec/vocab/frspec_vocab_32768.pt
+[server] VLLM_ASCEND_GDN_FAST_FRONT=1 VLLM_USE_FASTOKENS=0
+INFO 12-17 08:18:05 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 12-17 08:18:05 [__init__.py:54] - ascend -> vllm_ascend:register
+INFO 12-17 08:18:05 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+/usr/local/python3.12.16/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.12.16/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.12.16/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+INFO 12-17 08:18:05 [__init__.py:272] Platform plugin ascend is activated
+INFO 12-17 08:18:05 [platform.py:74] Breakable CUDAGraph on Ascend is opt-in; using VLLM_USE_BREAKABLE_CUDAGRAPH=0.
+INFO 12-17 08:18:14 [patch_indexer_kv_dtype.py:102] Patched AttentionConfig.indexer_kv_dtype to accept 'int8' (DeepSeek V4 Ascend indexer K cache dtype).
+INFO 12-17 08:18:14 [patch_kv_cache_dtype.py:117] Patched CacheConfig.cache_dtype to accept 'int8' and 'mxfp8' (Ascend KV cache dtypes).
+INFO 12-17 08:18:14 [__init__.py:112] Registered model loader `<class 'vllm_ascend.model_loader.netloader.netloader.ModelNetLoaderElastic'>` with load format `netloader`
+INFO 12-17 08:18:14 [__init__.py:112] Registered model loader `<class 'vllm_ascend.model_loader.rfork.rfork_loader.RForkModelLoader'>` with load format `rfork`
+WARNING 12-17 08:18:14 [indexer_topk.py:29] Failed to import the DeepSelect extension (vllm._deepselect_C): No module named 'vllm._deepselect_C'
+(APIServer pid=59887) INFO 12-17 08:18:14 [api_utils.py:347] 
+(APIServer pid=59887) INFO 12-17 08:18:14 [api_utils.py:347]        █     █     █▄   ▄█
+(APIServer pid=59887) INFO 12-17 08:18:14 [api_utils.py:347]  ▄▄ ▄█ █     █     █ ▀▄▀ █  version 0.30.0
+(APIServer pid=59887) INFO 12-17 08:18:14 [api_utils.py:347]   █▄█▀ █     █     █     █  model   /mnt/share/s00910136/Qwen3.8-27B-w8a8c8-mxfp8/master
+(APIServer pid=59887) INFO 12-17 08:18:14 [api_utils.py:347]    ▀▀  ▀▀▀▀▀ ▀▀▀▀▀ ▀     ▀
+(APIServer pid=59887) INFO 12-17 08:18:14 [api_utils.py:347] 
+(APIServer pid=59887) INFO 12-17 08:18:14 [api_utils.py:286] non-default args: {'model_tag': '/mnt/share/s00910136/Qwen3.8-27B-w8a8c8-mxfp8/master', 'host': '0.0.0.0', 'port': 9098, 'model': '/mnt/share/s00910136/Qwen3.8-27B-w8a8c8-mxfp8/master', 'trust_remote_code': True, 'dtype': 'bfloat16', 'allowed_local_media_path': '/', 'max_model_len': 153600, 'quantization': 'ascend', 'served_model_name': ['qwen3.8'], 'gpu_memory_utilization': 0.9, 'kv_cache_dtype': 'mxfp8', 'enable_prefix_caching': True, 'mm_processor_cache_gb': 3.0, 'mm_processor_cache_type': 'shm', 'mm_encoder_tp_mode': 'data', 'max_num_batched_tokens': 16384, 'max_num_seqs': 32, 'async_scheduling': True, 'speculative_config': {'method': 'qwen3_5_mtp', 'num_speculative_tokens': 5}, 'compilation_config': {'mode': None, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'vllm_ascend.compilation.compiler_interface.AscendCompiler', 'custom_ops': [], 'ir_enable_torch_wrap': None, 'splitting_ops': None, 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': None, 'compile_ranges_endpoints': None, 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'size_asserts': False, 'alignment_asserts': False, 'scalar_asserts': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_DECODE_ONLY: (2, 0)>, 'cudagraph_num_of_warmups': 0, 'cudagraph_capture_sizes': [1, 2, 3, 4, 5, 6, 8, 12, 16, 24, 32, 48, 64, 128], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': None, 'pass_config': {}, 'max_cudagraph_capture_size': None, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': None, 'static_all_moe_layers': []}, 'additional_config': {'enable_cpu_binding': True, 'weight_nz_mode': 2}}
+(APIServer pid=59887) Traceback (most recent call last):
+(APIServer pid=59887)   File "/usr/local/python3.12.16/bin/vllm", line 6, in <module>
+(APIServer pid=59887)     sys.exit(main())
+(APIServer pid=59887)              ^^^^^^
+(APIServer pid=59887)   File "/vllm-workspace/vllm/vllm/entrypoints/cli/main.py", line 106, in main
+(APIServer pid=59887)     args.dispatch_function(args)
+(APIServer pid=59887)   File "/vllm-workspace/vllm/vllm/entrypoints/cli/serve.py", line 154, in cmd
+(APIServer pid=59887)     uvloop.run(run_server(args))
+(APIServer pid=59887)   File "/usr/local/python3.12.16/lib/python3.12/site-packages/uvloop/__init__.py", line 96, in run
+(APIServer pid=59887)     return __asyncio.run(
+(APIServer pid=59887)            ^^^^^^^^^^^^^^
+(APIServer pid=59887)   File "/usr/local/python3.12.16/lib/python3.12/asyncio/runners.py", line 195, in run
+(APIServer pid=59887)     return runner.run(main)
+(APIServer pid=59887)            ^^^^^^^^^^^^^^^^
+(APIServer pid=59887)   File "/usr/local/python3.12.16/lib/python3.12/asyncio/runners.py", line 118, in run
+(APIServer pid=59887)     return self._loop.run_until_complete(task)
+(APIServer pid=59887)            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=59887)   File "uvloop/loop.pyx", line 1515, in uvloop.loop.Loop.run_until_complete
+(APIServer pid=59887)   File "/usr/local/python3.12.16/lib/python3.12/site-packages/uvloop/__init__.py", line 48, in wrapper
+(APIServer pid=59887)     return await main
+(APIServer pid=59887)            ^^^^^^^^^^
+(APIServer pid=59887)   File "/vllm-workspace/vllm/vllm/entrypoints/launchers/api_server/entry.py", line 175, in run_server
+(APIServer pid=59887)     listen_address, sock = setup_server(args, reuse_port=False)
+(APIServer pid=59887)                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=59887)   File "/vllm-workspace/vllm/vllm/tracing/otel.py", line 178, in sync_wrapper
+(APIServer pid=59887)     return func(*args, **kwargs)
+(APIServer pid=59887)            ^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=59887)   File "/vllm-workspace/vllm/vllm/entrypoints/launchers/launcher.py", line 276, in setup_server
+(APIServer pid=59887)     sock = create_server_socket(sock_addr, reuse_port=reuse_port)
+(APIServer pid=59887)            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=59887)   File "/vllm-workspace/vllm/vllm/entrypoints/launchers/launcher.py", line 225, in create_server_socket
+(APIServer pid=59887)     sock.bind(addr)
+(APIServer pid=59887) OSError: [Errno 98] Address already in use
+(APIServer pid=59887) Exception ignored in atexit callback: <function shutdown at 0xfffedf9fe5c0>
+(APIServer pid=59887) Traceback (most recent call last):
+(APIServer pid=59887)   File "/usr/local/python3.12.16/lib/python3.12/site-packages/ray/_private/client_mode_hook.py", line 104, in wrapper
+(APIServer pid=59887)     return func(*args, **kwargs)
+(APIServer pid=59887)            ^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=59887)   File "/usr/local/python3.12.16/lib/python3.12/site-packages/ray/_private/worker.py", line 1989, in shutdown
+(APIServer pid=59887)     from ray.dag.compiled_dag_node import _shutdown_all_compiled_dags
+(APIServer pid=59887)   File "/usr/local/python3.12.16/lib/python3.12/site-packages/ray/dag/__init__.py", line 1, in <module>
+(APIServer pid=59887)     from ray.dag.dag_node import DAGNode
+(APIServer pid=59887)   File "/usr/local/python3.12.16/lib/python3.12/site-packages/ray/dag/dag_node.py", line 2, in <module>
+(APIServer pid=59887)     from ray.experimental.channel.auto_transport_type import AutoTransportType
+(APIServer pid=59887)   File "/usr/local/python3.12.16/lib/python3.12/site-packages/ray/experimental/channel/__init__.py", line 17, in <module>
+(APIServer pid=59887)     from ray.experimental.channel.shared_memory_channel import (
+(APIServer pid=59887)   File "/usr/local/python3.12.16/lib/python3.12/site-packages/ray/experimental/channel/shared_memory_channel.py", line 67, in <module>
+(APIServer pid=59887)     ReaderRefInfo = namedtuple(
+(APIServer pid=59887)                     ^^^^^^^^^^^
+(APIServer pid=59887)   File "/usr/local/python3.12.16/lib/python3.12/collections/__init__.py", line 441, in namedtuple
+(APIServer pid=59887)     __new__ = eval(code, namespace)
+(APIServer pid=59887)               ^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=59887)   File "<string>", line 0, in <module>
+(APIServer pid=59887)   File "/vllm-workspace/vllm/vllm/entrypoints/launchers/api_server/entry.py", line 171, in _interrupt_init
+(APIServer pid=59887)     raise KeyboardInterrupt("terminated")
+(APIServer pid=59887) KeyboardInterrupt: terminated
+(APIServer pid=59887) [ERROR] 2026-12-17-08:18:14 (PID:59887, Device:-1, RankID:-1) ERR99999 UNKNOWN applicaiton exception

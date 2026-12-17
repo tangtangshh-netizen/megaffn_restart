@@ -1,0 +1,102 @@
+=== date ===
+2026-12-16T12:47:24+08:00
+=== npu-smi info ===
++------------------------------------------------------------------------------------------------------------------+
+| npu-smi 25.6.rc3.1                               Version: 25.6.rc3.1                                             |
++--------+------------------+---------------+----------------------------------------------------------------------+
+| NPU ID | Name             | Health        | Power(W)              Temp(C)                  Hugepages-Usage(page) |
+|        |                  | Bus-Id        | NPU Util(%)           Memory-Usage(MB)         HBM-Usage(MB)         |
++========+==================+===============+======================================================================+
+| 0      | Ascend950DT      | OK            | 391.0                 51                       0     / 0             |
+|        |                  | NA            | 0                     0     / 0                4860  / 98304         |
++===========================+===============+======================================================================+
+| 1      | Ascend950DT      | OK            | 395.5                 50                       0     / 0             |
+|        |                  | NA            | 0                     0     / 0                4887  / 98304         |
++===========================+===============+======================================================================+
+| 2      | Ascend950DT      | OK            | 404.0                 48                       0     / 0             |
+|        |                  | NA            | 0                     0     / 0                4851  / 98304         |
++===========================+===============+======================================================================+
+| 3      | Ascend950DT      | OK            | 399.8                 50                       0     / 0             |
+|        |                  | NA            | 0                     0     / 0                4852  / 98304         |
++===========================+===============+======================================================================+
+| 4      | Ascend950DT      | OK            | 383.8                 51                       0     / 0             |
+|        |                  | NA            | 0                     0     / 0                4879  / 98304         |
++===========================+===============+======================================================================+
+| 5      | Ascend950DT      | OK            | 395.6                 54                       0     / 0             |
+|        |                  | NA            | 0                     0     / 0                4866  / 98304         |
++===========================+===============+======================================================================+
+| 6      | Ascend950DT      | OK            | 389.5                 49                       0     / 0             |
+|        |                  | NA            | 0                     0     / 0                4882  / 98304         |
++===========================+===============+======================================================================+
+| 7      | Ascend950DT      | OK            | 391.4                 49                       0     / 0             |
+|        |                  | NA            | 0                     0     / 0                4865  / 98304         |
++===========================+===============+======================================================================+
++---------------------------+---------------+----------------------------------------------------------------------+
+| NPU ID                    | Process id    | Process name       | Process memory(MB)    | Process id in container |
++===========================+===============+======================================================================+
+| No running processes found in NPU 0                                                                              |
++===========================+===============+======================================================================+
+| No running processes found in NPU 1                                                                              |
++===========================+===============+======================================================================+
+| No running processes found in NPU 2                                                                              |
++===========================+===============+======================================================================+
+| No running processes found in NPU 3                                                                              |
++===========================+===============+======================================================================+
+| No running processes found in NPU 4                                                                              |
++===========================+===============+======================================================================+
+| No running processes found in NPU 5                                                                              |
++===========================+===============+======================================================================+
+| No running processes found in NPU 6                                                                              |
++===========================+===============+======================================================================+
+| No running processes found in NPU 7                                                                              |
++===========================+===============+======================================================================+
+=== proc-mem NPU4 ===
+	NPU ID                         : 4
+	No process in device.
+
+=== memory NPU4 ===
+	NPU ID                         : 4
+	DDR Capacity(MB)               : 0
+	DDR Clock Speed(MHz)           : 0
+	HBM Capacity(MB)               : 98304
+	HBM Clock Speed(MHz)           : 4000
+	HBM Temperature(C)             : 47
+	HBM Manufacturer ID            : 0x57
+
+=== proc-mem NPU5 ===
+	NPU ID                         : 5
+	No process in device.
+
+=== memory NPU5 ===
+	NPU ID                         : 5
+	DDR Capacity(MB)               : 0
+	DDR Clock Speed(MHz)           : 0
+	HBM Capacity(MB)               : 98304
+	HBM Clock Speed(MHz)           : 4000
+	HBM Temperature(C)             : 48
+	HBM Manufacturer ID            : 0x57
+
+=== CANN & python versions ===
+/usr/local/Ascend/cann-9.2.1
+2.10.0+cpu 2.10.0.post7 0.34.0 /home/tmp/qsa-src-1215b/vllm_ascend/__init__.py
+=== card choice ===
+CARD_A=4 CARD_B=5 PORT=9098 GPU_MEM_UTIL=0.90 MODEL_PATH=/mnt/share/s00910136/Qwen3.8-27B-w8a8c8-mxfp8/master
+NOTE: All 8 NPUs on this host are symmetric Ascend950DT with 98304 MB HBM.
+
+
+=== 2026-12-17 EXECUTION ENVIRONMENT NOTE ===
+Executed on container host 195-121-28-12.dc.kpn.net (NFS-shared workspace; differs
+from the 195-121-4-20 / vLLM 0.34.0 container where the 2026-12-16 baseline above
+was originally captured). Actual runtime used for all 2026-12-17 runs:
+  CANN 9.2.1; Python 3.12.16; torch 2.10.0+cpu; torch_npu 2.10.0.post7
+  vLLM 0.30.0 (/vllm-workspace/vllm, commit ced6857)
+  vllm-ascend 0.30.1.dev61+gf793d4821 (/vllm-workspace/vllm-ascend)
+  fla_npu = flash-linear-attention-npu-a5 26.9.1
+  /usr/local/python3.12.16/lib/python3.12/site-packages/fla_npu/__init__.py
+Card selection:
+  NPU4/NPU5 were continuously occupied by another container's vLLM (PIDs
+  1689755/1695439 and 1689756/1695432 in npu-smi, ~89-90 GB HBM each) from
+  00:40 to 02:11+; never touched. With user approval, switched to NPU6 + NPU7.
+  NPU6/NPU7: Ascend950DT, HBM 98304 MB each, HBM Clock 4000 MHz (identical to all
+  cards on this host), verified "No process in device." before every run and
+  after final cleanup.

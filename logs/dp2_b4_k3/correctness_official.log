@@ -1,0 +1,6 @@
+[correctness] prompt 0 done usage={'prompt_tokens': 8, 'total_tokens': 46, 'completion_tokens': 38, 'prompt_tokens_details': None, 'completion_tokens_details': None}
+[correctness] prompt 1 done usage={'prompt_tokens': 17, 'total_tokens': 96, 'completion_tokens': 79, 'prompt_tokens_details': None, 'completion_tokens_details': None}
+[correctness] prompt 2 done usage={'prompt_tokens': 25, 'total_tokens': 130, 'completion_tokens': 105, 'prompt_tokens_details': None, 'completion_tokens_details': None}
+[correctness] prompt 3 done usage={'prompt_tokens': 12, 'total_tokens': 15, 'completion_tokens': 3, 'prompt_tokens_details': None, 'completion_tokens_details': None}
+[correctness] prompt 4 done usage={'prompt_tokens': 16, 'total_tokens': 144, 'completion_tokens': 128, 'prompt_tokens_details': None, 'completion_tokens_details': None}
+wrote /home/s00910136/megaffn_opti/tp1_opti/reports/raw_dp2_b4_k3/official_correctness.json

@@ -1,0 +1,15 @@
+{
+  "gsm8k_unique_total": 87,
+  "gsm8k_val_questions": 40,
+  "gsm8k_train_questions": 47,
+  "validation_total": 100,
+  "validation_by_category": {
+    "zh_qa": 30,
+    "code": 30,
+    "en_reasoning": 40
+  },
+  "corpus_chars": 25207627,
+  "gsm8k_train_text_chars": 292348,
+  "md_files": 2551,
+  "code_files": 247
+}

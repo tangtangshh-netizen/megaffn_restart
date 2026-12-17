@@ -1,0 +1,4 @@
+[frspec_vocab_32768.pt] V=32768 corpus_cov=99.9720% val_prompt_cov=99.4439% (31475/31651) val_ref_cov=96.4781% (3616/3748) val_total_cov=99.1324% (35191/35499)
+  [PASS] validation coverage 99.1324% >= threshold 96.50%
+[frspec_vocab_65536.pt] V=65536 corpus_cov=99.9988% val_prompt_cov=99.7978% (31587/31651) val_ref_cov=98.3725% (3687/3748) val_total_cov=99.6479% (35374/35499)
+  [PASS] validation coverage 99.6479% >= threshold 98.50%

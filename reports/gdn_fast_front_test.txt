@@ -1,0 +1,25 @@
+/usr/local/python3.12.16/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.12.16/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.12.16/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+INFO 12-17 07:35:54 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 12-17 07:35:54 [__init__.py:54] - ascend -> vllm_ascend:register
+INFO 12-17 07:35:54 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 12-17 07:35:54 [__init__.py:272] Platform plugin ascend is activated
+INFO 12-17 07:35:54 [platform.py:74] Breakable CUDAGraph on Ascend is opt-in; using VLLM_USE_BREAKABLE_CUDAGRAPH=0.
+M=     1 fast_vs_official strided: max|dg|=0.000e+00 beta_eq=True | contig: max|dg|=0.000e+00 beta_eq=True -> PASS
+M=     4 fast_vs_official strided: max|dg|=0.000e+00 beta_eq=True | contig: max|dg|=0.000e+00 beta_eq=True -> PASS
+M=     6 fast_vs_official strided: max|dg|=0.000e+00 beta_eq=True | contig: max|dg|=0.000e+00 beta_eq=True -> PASS
+M=    32 fast_vs_official strided: max|dg|=0.000e+00 beta_eq=True | contig: max|dg|=0.000e+00 beta_eq=True -> PASS
+M=  4096 fast_vs_official strided: max|dg|=0.000e+00 beta_eq=True | contig: max|dg|=0.000e+00 beta_eq=True -> PASS
+M= 16384 fast_vs_official strided: max|dg|=0.000e+00 beta_eq=True | contig: max|dg|=0.000e+00 beta_eq=True -> PASS
+bench(host-loop) M=4 fast=0: 36.43 us/call
+bench(host-loop) M=4 fast=1: 38.38 us/call
+bench(host-loop) M=6 fast=0: 36.56 us/call
+bench(host-loop) M=6 fast=1: 38.73 us/call
+
+# Prefill-scale host-loop microbench (M=4096/16384, NPU6):
+# bench M=4096 fast=0: 39.3 us/call; fast=1: 40.3 us/call
+# bench M=16384 fast=0: 47.6 us/call; fast=1: 38.2 us/call (~20% faster)

@@ -1,0 +1,267 @@
+diff --git a/vllm_ascend/ops/gdn.py b/vllm_ascend/ops/gdn.py
+index b21508b4d..48e539013 100644
+--- a/vllm_ascend/ops/gdn.py
++++ b/vllm_ascend/ops/gdn.py
+@@ -16,6 +16,7 @@
+ #
+ 
+ from functools import lru_cache, wraps
++import os
+ 
+ import torch
+ import torch_npu
+@@ -54,6 +55,15 @@ from vllm_ascend.ops.triton.mamba.state_index import gather_ssm_states, scatter_
+ _PACKED_CONV_WEIGHT_NAME = "ascend_conv1d_weight"
+ 
+ 
++def _gdn_fast_front_enabled() -> bool:
++    """PR-3A/3B toggle: GDN empty alloc + strided gating fast path."""
++    return os.environ.get("VLLM_ASCEND_GDN_FAST_FRONT", "0") == "1"
++
++
++if _gdn_fast_front_enabled():
++    print("[GDN-FAST-FRONT] enabled (PR-3A empty core_attn_out + PR-3B strided fast gating)", flush=True)
++
++
+ @lru_cache(maxsize=1)
+ def _get_fla_gdn_prefill_op():
+     try:
+@@ -379,14 +389,16 @@ class AscendGatedDeltaNetAttention(GatedDeltaNetAttention):
+         3. Output projection
+         """
+         num_tokens = hidden_states.size(0)
++        fast_front = _gdn_fast_front_enabled()
+         if hasattr(self, "in_proj_qkv"):
+             mixed_qkv, _ = self.in_proj_qkv(hidden_states)
+             ba, _ = self.in_proj_ba(hidden_states)
+             z, _ = self.in_proj_z(hidden_states)
+             z = z.reshape(z.size(0), -1, self.head_v_dim)
+             b, a = self._split_ba_for_tp(ba)
+-            b = b.contiguous()
+-            a = a.contiguous()
++            if not fast_front:
++                b = b.contiguous()
++                a = a.contiguous()
+         else:
+             if not self.gqa_interleaved_layout:
+                 mixed_qkvz, _ = self.in_proj_qkvz(hidden_states)
+@@ -398,8 +410,9 @@ class AscendGatedDeltaNetAttention(GatedDeltaNetAttention):
+                 ba, _ = self.in_proj_ba(hidden_states)
+                 b, a = self._split_ba_for_tp(ba)
+ 
+-                b = b.contiguous()
+-                a = a.contiguous()
++                if not fast_front:
++                    b = b.contiguous()
++                    a = a.contiguous()
+             else:
+                 projected_states_qkvz, _ = self.in_proj_qkvz(hidden_states)
+                 projected_states_ba, _ = self.in_proj_ba(hidden_states)
+@@ -419,11 +432,20 @@ class AscendGatedDeltaNetAttention(GatedDeltaNetAttention):
+         # ============================================================
+         # Note: we should not use torch.empty here like other attention backends,
+         # see discussions in https://github.com/vllm-project/vllm/pull/28182
+-        core_attn_out = torch.zeros(
+-            (num_tokens, self.num_v_heads // self.tp_size, self.head_v_dim),
+-            dtype=hidden_states.dtype,
+-            device=hidden_states.device,
+-        )
++        # PR-3A: when VLLM_ASCEND_GDN_FAST_FRONT=1, use empty and rely on
++        # _forward_core to write all actual rows and zero only padding tail.
++        if fast_front:
++            core_attn_out = torch.empty(
++                (num_tokens, self.num_v_heads // self.tp_size, self.head_v_dim),
++                dtype=hidden_states.dtype,
++                device=hidden_states.device,
++            )
++        else:
++            core_attn_out = torch.zeros(
++                (num_tokens, self.num_v_heads // self.tp_size, self.head_v_dim),
++                dtype=hidden_states.dtype,
++                device=hidden_states.device,
++            )
+ 
+         torch.ops.vllm.qwen_gdn_attention_core(
+             mixed_qkv,
+@@ -894,4 +916,8 @@ class AscendGatedDeltaNetAttention(GatedDeltaNetAttention):
+             core_attn_out[:num_actual_tokens] = core_attn_out_spec.squeeze(0)
+         else:
+             core_attn_out[:num_actual_tokens] = core_attn_out_non_spec.squeeze(0)
++        # PR-3A safety: core_attn_out may be torch.empty; zero any padded tail
++        # rows (no-op when num_actual_tokens == num_tokens, e.g. decode M=1..6).
++        if _gdn_fast_front_enabled() and num_actual_tokens < core_attn_out.shape[0]:
++            core_attn_out[num_actual_tokens:].zero_()
+         maybe_save_kv_layer_to_connector("", [])
+diff --git a/vllm_ascend/ops/triton/fused_gdn_gating.py b/vllm_ascend/ops/triton/fused_gdn_gating.py
+index 69bbf6994..9ca9de191 100644
+--- a/vllm_ascend/ops/triton/fused_gdn_gating.py
++++ b/vllm_ascend/ops/triton/fused_gdn_gating.py
+@@ -2,6 +2,8 @@
+ # SPDX-License-Identifier: Apache-2.0
+ # SPDX-FileCopyrightText: Copyright contributors to the vLLM project
+ 
++import os
++
+ import torch
+ from vllm.triton_utils import tl, triton
+ 
+@@ -10,6 +12,56 @@ from vllm_ascend.ops.triton.triton_utils import get_vectorcore_num
+ UNIFIED_BUFFER_SIZE = 1572864
+ 
+ 
++@triton.jit(do_not_specialize=["NUM_HEADS", "NUM_BATCHES", "stride_a_m", "stride_b_m", "beta", "threshold"])
++def fused_gdn_gating_fast_kernel(
++    g,
++    beta_output,
++    A_log,
++    a,
++    b,
++    dt_bias,
++    stride_a_m,
++    stride_b_m,
++    NUM_HEADS,
++    NUM_BATCHES,
++    beta,
++    threshold,
++    BLK_HEADS: tl.constexpr,
++    BLK_BATCHES: tl.constexpr,
++):
++    """PR-3B fast gating kernel.
++
++    Supports strided ``a``/``b`` views (avoiding ``b/a.contiguous()`` copies),
++    loads A_log/dt_bias/-exp(A_log) once per program (outside any row loop),
++    and covers all heads in one BLK_HEADS block (Qwen3.8: 48 heads -> 64).
++    """
++    i_b = tl.program_id(0)
++    head_off = tl.arange(0, BLK_HEADS)
++    head_mask = head_off < NUM_HEADS
++    blk_A_log = tl.load(A_log + head_off, mask=head_mask, other=0.0).to(tl.float32)
++    neg_exp_A = -tl.exp(blk_A_log)
++    blk_bias = tl.load(dt_bias + head_off, mask=head_mask, other=0.0).to(tl.float32)
++
++    batch_off = i_b * BLK_BATCHES + tl.arange(0, BLK_BATCHES)
++    row_mask = batch_off < NUM_BATCHES
++    mask = row_mask[:, None] & head_mask[None, :]
++
++    a_off = batch_off[:, None] * stride_a_m + head_off[None, :]
++    b_off = batch_off[:, None] * stride_b_m + head_off[None, :]
++    out_off = batch_off[:, None] * NUM_HEADS + head_off[None, :]
++
++    blk_a = tl.load(a + a_off, mask=mask, other=0.0).to(tl.float32)
++    blk_b = tl.load(b + b_off, mask=mask, other=0.0).to(tl.float32)
++    x = blk_a + blk_bias[None, :]
++    softplus_x = tl.where(beta * x <= threshold, (1.0 / beta) * tl.log(1.0 + tl.exp(beta * x)), x)
++    tl.store(g + out_off, (neg_exp_A[None, :] * softplus_x).to(g.dtype.element_ty), mask=mask)
++    tl.store(
++        beta_output + out_off,
++        tl.sigmoid(blk_b).to(beta_output.dtype.element_ty),
++        mask=mask,
++    )
++
++
+ @triton.jit(do_not_specialize=["seq_len", "NUM_HEADS", "NUM_BATCHES", "beta", "threshold", "ROW_ITER"])
+ def fused_gdn_gating_kernel(
+     g,
+@@ -56,6 +108,10 @@ def fused_gdn_gating_kernel(
+             tl.store(beta_output + off, blk_beta_output.to(beta_output.dtype.element_ty), mask=mask)
+ 
+ 
++def _gdn_fast_front_enabled() -> bool:
++    return os.environ.get("VLLM_ASCEND_GDN_FAST_FRONT", "0") == "1"
++
++
+ def fused_gdn_gating_patch(
+     A_log: torch.Tensor,
+     a: torch.Tensor,
+@@ -65,6 +121,43 @@ def fused_gdn_gating_patch(
+     threshold: float = 20.0,
+ ) -> tuple[torch.Tensor, torch.Tensor]:
+     batch, num_heads = a.shape
++
++    g = torch.empty(1, batch, num_heads, dtype=torch.float32, device=a.device)
++    beta_output = torch.empty(1, batch, num_heads, dtype=b.dtype, device=b.device)
++
++    if (
++        _gdn_fast_front_enabled()
++        and a.dim() == 2
++        and b.shape == a.shape
++        and num_heads <= 64
++        and a.stride(-1) == 1
++        and b.stride(-1) == 1
++    ):
++        BLK_HEADS = max(1, triton.next_power_of_2(num_heads))
++        if batch <= 64:
++            BLK_BATCHES = max(1, triton.next_power_of_2(batch))
++            grid = (1, 1)
++        else:
++            BLK_BATCHES = 64
++            grid = (triton.cdiv(batch, BLK_BATCHES), 1)
++        fused_gdn_gating_fast_kernel[grid](
++            g,
++            beta_output,
++            A_log,
++            a,
++            b,
++            dt_bias,
++            a.stride(0),
++            b.stride(0),
++            num_heads,
++            batch,
++            beta,
++            threshold,
++            BLK_HEADS=BLK_HEADS,
++            BLK_BATCHES=BLK_BATCHES,
++        )
++        return g, beta_output
++
+     seq_len = 1
+ 
+     num_cores = get_vectorcore_num()
+@@ -76,9 +169,6 @@ def fused_gdn_gating_patch(
+     BLK_BATCHES = 64
+     ROW_ITER = triton.cdiv(row_per_core, BLK_BATCHES)
+ 
+-    g = torch.empty(1, batch, num_heads, dtype=torch.float32, device=a.device)
+-    beta_output = torch.empty(1, batch, num_heads, dtype=b.dtype, device=b.device)
+-
+     grid = (progs, seq_len)
+     fused_gdn_gating_kernel[grid](
+         g,
+diff --git a/vllm_ascend/worker/v2/spec_decode/mtp/speculator.py b/vllm_ascend/worker/v2/spec_decode/mtp/speculator.py
+index 216794852..36fb6a202 100644
+--- a/vllm_ascend/worker/v2/spec_decode/mtp/speculator.py
++++ b/vllm_ascend/worker/v2/spec_decode/mtp/speculator.py
+@@ -26,4 +26,32 @@ class AscendMTPSpeculator(AscendAutoRegressiveSpeculator, MTPSpeculator):
+     """Ascend MTP speculator (MLA draft). All MLA handling is in the base
+     (AscendAutoRegressiveSpeculator)"""
+ 
+-    pass
++    def sample_draft(
++        self,
++        hidden_states,
++        sample_src_positions,
++        idx_mapping,
++        temperature,
++        seeds,
++        draft_step,
++        draft_logits,
++    ):
++        draft_tokens = super().sample_draft(
++            hidden_states,
++            sample_src_positions,
++            idx_mapping,
++            temperature,
++            seeds,
++            draft_step,
++            draft_logits,
++        )
++        # PR-1 Draft BF16 FR-Spec: map local shortlist token ids back to the
++        # global [0, vocab_size) ids. get_top_tokens() already maps locally
++        # when use_local_argmax_reduction=True.
++        # During ACL graph capture self.model is wrapped in ModelWithContext,
++        # which does not delegate custom attributes; unwrap to original_model.
++        orig_model = getattr(self.model, "original_model", self.model)
++        if getattr(orig_model, "frspec_short_vocab", False) and not self.use_local_argmax_reduction:
++            d2t = orig_model.draft_id_to_target_id
++            draft_tokens = draft_tokens + d2t[draft_tokens]
++        return draft_tokens

@@ -1,0 +1,171 @@
+diff --git a/vllm/model_executor/models/qwen3_5_mtp.py b/vllm/model_executor/models/qwen3_5_mtp.py
+index 7fb699b..f95ef2e 100644
+--- a/vllm/model_executor/models/qwen3_5_mtp.py
++++ b/vllm/model_executor/models/qwen3_5_mtp.py
+@@ -3,9 +3,11 @@
+ """Inference-only Qwen3_5 MTP model."""
+ 
+ from collections.abc import Iterable
++import os
+ 
+ import torch
+ from torch import nn
++import torch.nn.functional as F
+ 
+ from vllm.compilation.decorators import support_torch_compile
+ from vllm.config import VllmConfig
+@@ -260,6 +262,124 @@ class Qwen3_5MTP(LocalArgmaxMixin, nn.Module, SupportsMultiModal, SupportsPP):
+             self.model.make_empty_intermediate_tensors
+         )
+ 
++        # PR-1 Draft BF16 FR-Spec (lossless shortlist). Disabled unless the
++        # environment variable points to a validated shortlist artifact.
++        self._frspec_vocab_path = os.environ.get(
++            "VLLM_MTP_FRSPEC_VOCAB_PATH", ""
++        ).strip() or None
++        self.frspec_short_vocab = False
++        self.register_buffer("frspec_weight", None, persistent=False)
++        self.register_buffer("draft_id_to_target_id", None, persistent=False)
++        if self._frspec_vocab_path is not None:
++            spec_cfg = getattr(vllm_config, "speculative_config", None)
++            if spec_cfg is not None:
++                if getattr(spec_cfg, "draft_sample_method", "greedy") != "greedy":
++                    raise NotImplementedError(
++                        "VLLM_MTP_FRSPEC_VOCAB_PATH requires "
++                        "draft_sample_method='greedy' (got "
++                        f"{spec_cfg.draft_sample_method!r})."
++                    )
++                if getattr(spec_cfg, "enable_adaptive_verification", False):
++                    raise NotImplementedError(
++                        "VLLM_MTP_FRSPEC_VOCAB_PATH is not compatible with "
++                        "enable_adaptive_verification=True (short-vocab logits "
++                        "cannot feed the full-vocab acceptance estimator)."
++                    )
++
++    def _maybe_init_frspec(self) -> None:
++        """Slice the BF16 draft lm_head weight to the FR-Spec shortlist.
++
++        Called at the end of ``load_weights`` so the derived tensor exists
++        before ACL graph capture and is never built inside a captured graph.
++        The original ``self.lm_head.weight`` is left untouched (Target full
++        vocab BF16 head is never modified).
++        """
++        if self._frspec_vocab_path is None or self.frspec_short_vocab:
++            return
++        if not hasattr(self.lm_head, "weight"):
++            # Non-last PP ranks use PPMissingLayer; only the last rank owns
++            # the draft head.
++            return
++        path = self._frspec_vocab_path
++        if not os.path.isfile(path):
++            raise ValueError(f"[FR-SPEC] vocab artifact not found: {path}")
++        obj = torch.load(path, map_location="cpu", weights_only=False)
++        ids = obj["shortlist_ids"] if isinstance(obj, dict) else obj
++        if not torch.is_tensor(ids):
++            ids = torch.tensor(ids)
++        ids = ids.to(dtype=torch.int64).reshape(-1).cpu()
++        vocab_size = int(self.config.vocab_size)
++        if ids.numel() == 0:
++            raise ValueError(f"[FR-SPEC] empty shortlist in {path}")
++        if int(ids.min()) < 0 or int(ids.max()) >= vocab_size:
++            raise ValueError(
++                f"[FR-SPEC] shortlist ids out of range [0,{vocab_size}): {path}"
++            )
++        if ids.numel() > 1 and not bool((ids[1:] > ids[:-1]).all()):
++            raise ValueError(
++                f"[FR-SPEC] shortlist ids must be strictly sorted ascending: {path}"
++            )
++
++        weight = self.lm_head.weight
++        if weight.shape[0] != vocab_size:
++            raise ValueError(
++                f"[FR-SPEC] lm_head rows {weight.shape[0]} != vocab_size {vocab_size}"
++            )
++        if weight.dtype not in (torch.bfloat16, torch.float16, torch.float32):
++            raise ValueError(
++                f"[FR-SPEC] unsupported lm_head dtype {weight.dtype}; "
++                "lm_head must remain unquantized BF16."
++            )
++        ptr_before = weight.data_ptr()
++        device = weight.device
++        ids_dev = ids.to(device=device)
++        w_short = weight.data.index_select(0, ids_dev).contiguous()
++        self.frspec_weight = w_short
++        # Offset table compatible with LocalArgmaxMixin: global = local + d2t[local]
++        self.draft_id_to_target_id = ids_dev - torch.arange(
++            ids.numel(), device=device, dtype=torch.int64
++        )
++        self.frspec_short_vocab = True
++        assert weight.data_ptr() == ptr_before
++        assert weight.shape[0] == vocab_size
++        logger.info(
++            "[FR-SPEC] loaded draft shortlist %s | V_short=%d vocab_size=%d "
++            "dtype=%s device=%s weight_MB=%.1f origin_lm_head_untouched=True",
++            path,
++            ids.numel(),
++            vocab_size,
++            w_short.dtype,
++            w_short.device,
++            w_short.numel() * w_short.element_size() / (1024.0 * 1024.0),
++        )
++        # Startup self-check: short logits must equal the full-vocab logits
++        # restricted to the shortlist columns, and top-1 must agree.
++        try:
++            with torch.no_grad():
++                h = torch.randn(
++                    (2, int(self.config.hidden_size)),
++                    device=device,
++                    dtype=weight.dtype,
++                )
++                full_logits = self.logits_processor(self.lm_head, h)
++                short_logits = F.linear(h, w_short)
++                full_sel = full_logits.index_select(-1, ids_dev)
++                diff = (full_sel.float() - short_logits.float()).abs().max().item()
++                top_full = full_logits.argmax(dim=-1)
++                top_short = ids_dev[short_logits.argmax(dim=-1)]
++                in_short = torch.isin(top_full, ids_dev)
++                match = bool(torch.equal(top_full[in_short], top_short[in_short]))
++            logger.info(
++                "[FR-SPEC] selfcheck full_vs_short max_abs_diff=%.4e "
++                "top1_in_shortlist=%s restricted_top1_match=%s quant_method=%s",
++                diff,
++                in_short.tolist(),
++                match,
++                type(self.lm_head.quant_method).__name__,
++            )
++        except Exception as exc:  # pragma: no cover - diagnostic only
++            logger.warning("[FR-SPEC] selfcheck skipped: %r", exc)
++
+     def embed_input_ids(
+         self,
+         input_ids: torch.Tensor,
+@@ -305,8 +425,18 @@ class Qwen3_5MTP(LocalArgmaxMixin, nn.Module, SupportsMultiModal, SupportsPP):
+         hidden_states: torch.Tensor,
+         spec_step_idx: int = 0,
+     ) -> torch.Tensor | None:
++        if self.frspec_short_vocab:
++            # [M, V_short] BF16 logits; never scatter back to full vocab.
++            return F.linear(hidden_states, self.frspec_weight)
+         return self.logits_processor(self.lm_head, hidden_states)
+ 
++    def get_top_tokens(self, hidden_states: torch.Tensor) -> torch.Tensor:
++        if self.frspec_short_vocab:
++            logits = F.linear(hidden_states, self.frspec_weight)
++            top = logits.argmax(dim=-1)
++            return top + self.draft_id_to_target_id[top]
++        return super().get_top_tokens(hidden_states)
++
+     def load_weights(self, weights: Iterable[tuple[str, torch.Tensor]]) -> set[str]:
+         def remap_weight_names(weights):
+             for name, weight in weights:
+@@ -320,7 +450,9 @@ class Qwen3_5MTP(LocalArgmaxMixin, nn.Module, SupportsMultiModal, SupportsPP):
+                 yield name, weight
+ 
+         loader = AutoWeightsLoader(self)
+-        return loader.load_weights(remap_weight_names(weights))
++        loaded = loader.load_weights(remap_weight_names(weights))
++        self._maybe_init_frspec()
++        return loaded
+ 
+ 
+ class Qwen3_5MoeMTP(Qwen3_5MTP, QwenNextMixtureOfExperts):

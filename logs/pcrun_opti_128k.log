@@ -1,0 +1,98 @@
+/usr/local/python3.12.16/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.12.16/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.12.16/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+/usr/local/python3.12.16/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.12.16/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.12.16/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+[2026-12-17 09:05:57,695] [ais_bench] [[32mINFO[0m] Current exp folder: /home/s00910136/megaffn_opti/diag_tp1_20261216/run_work/b1_128k_30/ais_work/20261217_090550
+[2026-12-17 09:05:57,701] [ais_bench] [[32mINFO[0m] Keeping the first 30 prompts for dataset [gsm8k-128k-1k-pc90-b1_128k_30]
+[2026-12-17 09:05:57,880] [ais_bench] [[32mINFO[0m] Starting inference tasks...
+[2026-12-17 09:05:57,881] [ais_bench] [[32mINFO[0m] Partitioned into 1 tasks.
+[2026-12-17 09:05:57,881] [ais_bench] [[32mINFO[0m] Merging datasets with the same model and inferencer...
+[?1049h[22;0;0t[1;24r(B[m[4l[?7h[?25l[24;1H[?12l[?25h[?1049l[23;0;0t[?1l>[2026-12-17 09:05:57,902] [ais_bench] [[33mWARNING[0m] Can't set cursor because of endwin() returned ERR, running in background mode
+[2026-12-17 09:05:57,902] [ais_bench] [[32mINFO[0m] Launch TasksMonitor, PID: 73749, Refresh interval: 0.5, Run in background: True
+Monitoring tasks progress:   0%|          | 0/1 [00:00<?, ?it/s][2026-12-17 09:05:57,903] [ais_bench] [[33mWARNING[0m] Failed to read status file '/home/s00910136/megaffn_opti/diag_tp1_20261216/run_work/b1_128k_30/ais_work/20261217_090550/status_tmp/tmp_vllm-api-pc90-b1_128k_30_gsm8k-128k-1k-pc90-b1_128k_30.json': [Errno 2] No such file or directory: '/home/s00910136/megaffn_opti/diag_tp1_20261216/run_work/b1_128k_30/ais_work/20261217_090550/status_tmp/tmp_vllm-api-pc90-b1_128k_30_gsm8k-128k-1k-pc90-b1_128k_30.json'. Attempting to clear and continuing.
+Monitoring tasks progress: 100%|██████████| 1/1 [03:40<00:00, 220.84s/it]Monitoring tasks progress: 100%|██████████| 1/1 [03:40<00:00, 220.84s/it]
+[2026-12-17 09:09:39,948] [ais_bench] [[32mINFO[0m] Inference tasks completed.
+[2026-12-17 09:09:39,949] [ais_bench] [[32mINFO[0m] Summarizing performance results...
+Calculating performance details:   0%|          | 0/30 [00:00<?, ?it/s]Calculating performance details:   0%|          | 0/30 [00:00<?, ?it/s]Calculating performance details:   0%|          | 0/30 [00:00<?, ?it/s]Calculating performance details:   0%|          | 0/30 [00:00<?, ?it/s]Calculating performance details:   0%|          | 0/30 [00:00<?, ?it/s]Calculating performance details:   0%|          | 0/30 [00:00<?, ?it/s]Calculating performance details:   0%|          | 0/30 [00:00<?, ?it/s]Calculating performance details:   0%|          | 0/30 [00:00<?, ?it/s]Calculating performance details: 100%|██████████| 30/30 [00:00<00:00, 42.74it/s]Calculating performance details: 100%|██████████| 30/30 [00:00<00:00, 37.40it/s]Calculating performance details: 100%|██████████| 30/30 [00:00<00:00, 37.40it/s]
+/usr/local/python3.12.16/lib/python3.12/site-packages/plotly/offline/offline.py:150: UserWarning: 
+Unrecognized config options supplied: ['showLink']
+  warnings.warn(
+[2026-12-17 09:09:41,941] [ais_bench] [[32mINFO[0m] Request timeline and concurrency chart saved to /home/s00910136/megaffn_opti/diag_tp1_20261216/run_work/b1_128k_30/ais_work/20261217_090550/performances/vllm-api-pc90-b1_128k_30/gsm8k-128k-1k-pc90-b1_128k_30_plot.html
+[2026-12-17 09:09:41,941] [ais_bench] [[32mINFO[0m] The gsm8k-128k-1k-pc90-b1_128k_30_plot has been saved in /home/s00910136/megaffn_opti/diag_tp1_20261216/run_work/b1_128k_30/ais_work/20261217_090550/performances/vllm-api-pc90-b1_128k_30/gsm8k-128k-1k-pc90-b1_128k_30_plot.html
+[2026-12-17 09:09:41,942] [ais_bench] [[32mINFO[0m] Converting performance results for stage...
+[2026-12-17 09:09:41,942] [ais_bench] [[32mINFO[0m] Performance results conversion completed!
+[2026-12-17 09:09:41,942] [ais_bench] [[32mINFO[0m] Starting metrics calculation...
+[2026-12-17 09:09:41,945] [ais_bench] [[32mINFO[0m] Starting common metrics calculation...
+[2026-12-17 09:09:41,945] [ais_bench] [[32mINFO[0m] Adding units to metrics...
+[2026-12-17 09:09:41,945] [ais_bench] [[32mINFO[0m] Performance data calculation completed!
+[2026-12-17 09:09:41,949] [ais_bench] [[32mINFO[0m] Performance Results of task [vllm-api-pc90-b1_128k_30/gsm8k-128k-1k-pc90-b1_128k_30]: 
+[2026-12-17 09:09:41,951] [ais_bench] [[32mINFO[0m] Performance Result files located in /home/s00910136/megaffn_opti/diag_tp1_20261216/run_work/b1_128k_30/ais_work/20261217_090550/performances/vllm-api-pc90-b1_128k_30.
+╒══════════════════════════╤═════════╤════════════════════╤════════════════════╤════════════════════╤════════════════════╤══════════════════╤════════════════════╤════════════════════╤═════╕
+│ Performance Parameters   │ Stage   │ Average            │ Min                │ Max                │ Median             │ P75              │ P90                │ P99                │  N  │
+╞══════════════════════════╪═════════╪════════════════════╪════════════════════╪════════════════════╪════════════════════╪══════════════════╪════════════════════╪════════════════════╪═════╡
+│ E2EL                     │ total   │ 7016.7 ms          │ 6559.5 ms          │ 7836.2 ms          │ 6959.3 ms          │ 7221.8 ms        │ 7402.5 ms          │ 7756.6 ms          │ 30  │
+├──────────────────────────┼─────────┼────────────────────┼────────────────────┼────────────────────┼────────────────────┼──────────────────┼────────────────────┼────────────────────┼─────┤
+│ TTFT                     │ total   │ 3270.2 ms          │ 3022.1 ms          │ 3922.4 ms          │ 3061.1 ms          │ 3490.7 ms        │ 3502.7 ms          │ 3918.2 ms          │ 30  │
+├──────────────────────────┼─────────┼────────────────────┼────────────────────┼────────────────────┼────────────────────┼──────────────────┼────────────────────┼────────────────────┼─────┤
+│ TPOT                     │ total   │ 3.7 ms             │ 3.4 ms             │ 3.9 ms             │ 3.7 ms             │ 3.8 ms           │ 3.8 ms             │ 3.8 ms             │ 30  │
+├──────────────────────────┼─────────┼────────────────────┼────────────────────┼────────────────────┼────────────────────┼──────────────────┼────────────────────┼────────────────────┼─────┤
+│ ITL                      │ total   │ 20.0 ms            │ 0.0 ms             │ 92.0 ms            │ 19.5 ms            │ 20.0 ms          │ 20.5 ms            │ 22.4 ms            │ 30  │
+├──────────────────────────┼─────────┼────────────────────┼────────────────────┼────────────────────┼────────────────────┼──────────────────┼────────────────────┼────────────────────┼─────┤
+│ InputTokens              │ total   │ 131072.0           │ 131072.0           │ 131072.0           │ 131072.0           │ 131072.0         │ 131072.0           │ 131072.0           │ 30  │
+├──────────────────────────┼─────────┼────────────────────┼────────────────────┼────────────────────┼────────────────────┼──────────────────┼────────────────────┼────────────────────┼─────┤
+│ OutputTokens             │ total   │ 1024.0             │ 1024.0             │ 1024.0             │ 1024.0             │ 1024.0           │ 1024.0             │ 1024.0             │ 30  │
+├──────────────────────────┼─────────┼────────────────────┼────────────────────┼────────────────────┼────────────────────┼──────────────────┼────────────────────┼────────────────────┼─────┤
+│ OutputTokenThroughput    │ total   │ 146.2289 token/s   │ 130.6757 token/s   │ 156.1088 token/s   │ 147.141 token/s    │ 150.1115 token/s │ 154.556 token/s    │ 155.8959 token/s   │ 30  │
+├──────────────────────────┼─────────┼────────────────────┼────────────────────┼────────────────────┼────────────────────┼──────────────────┼────────────────────┼────────────────────┼─────┤
+│ PrefillTokenThroughput   │ total   │ 40340.1205 token/s │ 33416.4951 token/s │ 43371.3675 token/s │ 42818.8124 token/s │ 42920.98 token/s │ 42997.1545 token/s │ 43318.3054 token/s │ 30  │
+╘══════════════════════════╧═════════╧════════════════════╧════════════════════╧════════════════════╧════════════════════╧══════════════════╧════════════════════╧════════════════════╧═════╛
+╒═════════════════════════╤═════════╤════════════════════╕
+│ Common Metric           │ Stage   │ Value              │
+╞═════════════════════════╪═════════╪════════════════════╡
+│ Benchmark Duration      │ total   │ 210603.7086 ms     │
+├─────────────────────────┼─────────┼────────────────────┤
+│ Total Requests          │ total   │ 30                 │
+├─────────────────────────┼─────────┼────────────────────┤
+│ Failed Requests         │ total   │ 0                  │
+├─────────────────────────┼─────────┼────────────────────┤
+│ Success Requests        │ total   │ 30                 │
+├─────────────────────────┼─────────┼────────────────────┤
+│ Concurrency             │ total   │ 0.9995             │
+├─────────────────────────┼─────────┼────────────────────┤
+│ Max Concurrency         │ total   │ 1                  │
+├─────────────────────────┼─────────┼────────────────────┤
+│ Request Throughput      │ total   │ 0.1424 req/s       │
+├─────────────────────────┼─────────┼────────────────────┤
+│ Total Input Tokens      │ total   │ 3932160            │
+├─────────────────────────┼─────────┼────────────────────┤
+│ Total Generated Tokens  │ total   │ 30720              │
+├─────────────────────────┼─────────┼────────────────────┤
+│ Input Token Throughput  │ total   │ 18670.8963 token/s │
+├─────────────────────────┼─────────┼────────────────────┤
+│ Output Token Throughput │ total   │ 145.8664 token/s   │
+├─────────────────────────┼─────────┼────────────────────┤
+│ Total Token Throughput  │ total   │ 18816.7627 token/s │
+╘═════════════════════════╧═════════╧════════════════════╛
+[2026-12-17 09:09:50,686] [ais_bench_prefix_cache] [INFO] Prefix Cache Results of task [b1_128k_30_20261216_125942]:
+╒══════════════════════════════╤════════╕
+│ Prefix Cache Metric          │ Value  │
+╞══════════════════════════════╪════════╡
+│ Overall Target Hit Rate      │ 90.00% │
+├──────────────────────────────┼────────┤
+│ Overall Theoretical Hit Rate │ 90.00% │
+├──────────────────────────────┼────────┤
+│ Overall Actual Hit Rate      │ 89.84% │
+├──────────────────────────────┼────────┤
+│ Theory vs Actual Difference  │ 0.16%  │
+├──────────────────────────────┼────────┤
+│ Theory vs Target Difference  │ 0.00%  │
+╘══════════════════════════════╧════════╛
+[INFO] Detailed analysis is available at: /home/s00910136/megaffn_opti/diag_tp1_20261216/run_work/b1_128k_30/prefix_cache_20261216_125942/result/b1_128k_30_20261216_125942.analysis.json

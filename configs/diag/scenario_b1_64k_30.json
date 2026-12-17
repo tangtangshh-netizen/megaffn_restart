@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.0",
+  "run": {
+    "run_id": "b1_64k_30",
+    "random_seed": 20261210,
+    "output_dir": "/home/s00910136/megaffn_opti/diag_tp1_20261216/run_work/b1_64k_30/prefix_cache",
+    "overwrite": true
+  },
+  "tokenizer": {
+    "path": "/mnt/share/s00910136/Qwen3.8-27B-w8a8c8-mxfp8/master",
+    "block_size": 2048,
+    "revision": null,
+    "trust_remote_code": true
+  },
+  "corpus": {
+    "path": "/home/s00910136/vllm/benchmark/ais_bench/datasets/gsm8k/test.jsonl",
+    "field": "question",
+    "selection": {
+      "mode": "random"
+    },
+    "suffix_mode": "records"
+  },
+  "requests": {
+    "count": 30,
+    "input_length": {
+      "mode": "fixed",
+      "value": 65536
+    },
+    "output_length": {
+      "mode": "fixed",
+      "value": 1024
+    }
+  },
+  "output": {
+    "output_key": "max_tokens"
+  },
+  "prefix_cache": {
+    "mode": "warmup",
+    "target_hit_rate": 0.9,
+    "seed_blocks": 1,
+    "minimum_non_shared_length": 2048,
+    "groups": {
+      "count": 1,
+      "assignment": {
+        "mode": "uniform"
+      },
+      "overrides": {}
+    },
+    "order": {
+      "strategy": "sequential"
+    }
+  },
+  "service": {
+    "inference_url": "http://127.0.0.1:9098/v1/completions",
+    "metrics_url": "http://127.0.0.1:9098/metrics",
+    "reset_url": "",
+    "model": "qwen3.8",
+    "dp_size": 1,
+    "assume_empty_cache": true,
+    "engine_label_map": {},
+    "timeout_seconds": 600,
+    "api_key": "",
+    "poll_interval_seconds": 10.0
+  },
+  "validation": {
+    "target_warning_pp": 1.0,
+    "actual_warning_pp": 5.0
+  },
+  "aisbench": {
+    "config": "/home/s00910136/megaffn_opti/benchmark/plugins/prefix_cache/config_examples/prefix_cache_perf.py",
+    "work_dir": "/home/s00910136/megaffn_opti/diag_tp1_20261216/run_work/b1_64k_30/ais_work",
+    "extra_args": {
+      "--num-warmups": 0,
+      "--batch-size": 1,
+      "--num-prompts": 30,
+      "--request-rate": 0,
+      "--max-out-len": 1024
+    },
+    "dataset": {
+      "abbr": "gsm8k-64k-1k-pc90-b1_64k_30",
+      "input_columns": [
+        "question",
+        "max_out_len"
+      ],
+      "output_column": "answer",
+      "prompt_template": "{question}",
+      "pred_role": "BOT"
+    },
+    "model": {
+      "abbr": "vllm-api-pc90-b1_64k_30",
+      "attr": "service",
+      "stream": true,
+      "max_out_len": 1024,
+      "retry": 2,
+      "batch_size": 1,
+      "generation_kwargs": {
+        "temperature": 0,
+        "ignore_eos": true
+      }
+    }
+  }
+}
